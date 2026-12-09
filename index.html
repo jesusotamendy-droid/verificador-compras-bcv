@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificador compras de $ a BCV</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding-bottom: 80px; }
+    .trial-banner { background: #1e3a8a; color: #dbeafe; padding: 8px 14px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3b82f6; }
+    .btn-activate-sm { background: #fde047; color: #0f172a; border: none; padding: 5px 10px; border-radius: 6px; font-weight: 800; font-size: 0.75rem; cursor: pointer; }
+    .sticky-bar { position: sticky; top: 0; z-index: 50; background: #064e3b; padding: 14px 16px; border-bottom: 2px solid #10b981; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+    .app-title { font-size: 0.9rem; font-weight: 700; color: #6ee7b7; display: flex; justify-content: space-between; align-items: center; }
+    .totals { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+    .usd-total { font-size: 1.55rem; font-weight: 800; color: #fff; }
+    .ves-total { font-size: 1.35rem; font-weight: 800; color: #fde047; }
+    .rate-bar { font-size: 0.78rem; color: #d1fae5; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn-sm { background: #10b981; color: #064e3b; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 800; font-size: 0.76rem; cursor: pointer; }
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+    .card { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-bottom: 10px; font-size: 1rem; }
+    .row { display: flex; gap: 8px; }
+    .btn-primary { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #10b981; color: #064e3b; font-weight: 800; font-size: 1rem; cursor: pointer; }
+    .btn-wa { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #25D366; color: #064e3b; font-weight: 800; font-size: 1rem; margin-bottom: 10px; cursor: pointer; }
+    .btn-reset { width: 100%; padding: 11px; border: 1px solid #ef4444; border-radius: 10px; background: rgba(239,68,68,0.15); color: #fca5a5; font-weight: 800; font-size: 0.92rem; margin-top: 10px; cursor: pointer; }
+    .dev-badge { background: #0f172a; border: 2px dashed #34d399; padding: 12px; border-radius: 10px; font-family: monospace; font-size: 1.25rem; font-weight: 800; color: #34d399; margin: 10px 0; user-select: all; letter-spacing: 1px; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #334155; }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 32px; height: 32px; border-radius: 8px; border: none; background: #334155; color: #fff; font-weight: 800; font-size: 1.1rem; cursor: pointer; }
+    .lock-screen { position: fixed; inset: 0; background: #0f172a; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .hidden { display: none !important; }
+    .manual-box { background: #0f172a; padding: 10px; border-radius: 10px; margin-top: 8px; border: 1px solid #34d399; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="card" style="width:100%;max-width:420px;text-align:center;">
+      <h2 id="lockTitle" style="color:#10b981;margin:0 0 6px;">🔒 Activación de Licencia</h2>
+      <p id="lockSubtitle" style="color:#cbd5e1;font-size:0.9rem;margin:0 0 8px;"><strong>Verificador compras de $ a BCV</strong><br>1. Envía tu código único por WhatsApp:</p>
+      <div class="dev-badge" id="deviceIdDisplay">DEV-000000</div>
+      <button class="btn-wa" onclick="pedirActivacionWhatsApp()">📲 Solicitar Activación por WhatsApp</button>
+      <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:14px;">WhatsApp Ventas: <strong style="color:#6ee7b7;">+58 414-8484882</strong></div>
+      <hr style="border:0;border-top:1px solid #334155;margin:12px 0;">
+      <p style="color:#cbd5e1;font-size:0.9rem;margin:0 0 8px;">2. Pega aquí tu clave recibida:</p>
+      <div class="row">
+        <input type="text" id="licenseInput" placeholder="Pega tu clave aquí..." style="margin-bottom:8px;" />
+        <button class="btn-sm" style="height:46px;padding:0 12px;background:#334155;color:#fff;" onclick="pegarClave()">📋 Pegar</button>
+      </div>
+      <button class="btn-primary" onclick="activarLicencia()">✅ Activar Aplicación Ahora</button>
+      <button id="btnVolverPrueba" class="btn-sm hidden" style="margin-top:12px;background:transparent;color:#94a3b8;text-decoration:underline;" onclick="cerrarModalActivacion()">← Volver a mi prueba gratuita</button>
+    </div>
+  </div>
+
+  <div id="trialBanner" class="trial-banner hidden">
+    <span id="trialText">🎁 Prueba gratis activa</span>
+    <button class="btn-activate-sm" onclick="abrirModalActivacion()">🔑 Activar Clave</button>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="app-title">
+      <span>🛒 Verificador compras de $ a BCV</span>
+      <span id="countBadge">0 renglones · 0 uds</span>
+    </div>
+    <div class="totals">
+      <div class="usd-total" id="totalUsd">$0.00</div>
+      <div class="ves-total" id="totalVes">Bs. 0,00</div>
+    </div>
+    <div class="rate-bar">
+      <span id="rateInfo">Tasa BCV: Cargando...</span>
+      <div>
+        <button class="btn-sm" onclick="actualizarTasaBCV(true)">↻ Auto BCV</button>
+        <button class="btn-sm" style="background:#fde047;" onclick="toggleManual()">✎ Tasa Manual</button>
+      </div>
+    </div>
+    <div id="manualBox" class="manual-box hidden">
+      <div class="row" style="align-items:center;">
+        <input type="number" id="manualRateInput" step="0.01" placeholder="Ej: 935.50" style="margin:0;padding:8px;" />
+        <button class="btn-sm" style="padding:10px 14px;" onclick="guardarTasaManual()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:1rem;color:#34d399;">➕ Anexar producto al carrito</h3>
+      <input type="text" id="prodName" placeholder="Nombre del producto (ej. Harina, Arroz, Pollo)" />
+      <div class="row">
+        <input type="number" id="prodPrice" step="0.01" placeholder="Precio USD ($)" />
+        <input type="number" id="prodQty" value="1" min="1" placeholder="Cantidad" />
+      </div>
+      <button class="btn-primary" onclick="agregarProducto()">Agregar a la lista</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:1rem;color:#34d399;">📋 Productos anexados</h3>
+      <div id="cartList"></div>
+      <button class="btn-primary" style="margin-top:14px;background:#fde047;color:#0f172a;" onclick="verEstadoCuenta()">🧾 Verificar Estado de Cuenta / WhatsApp</button>
+      <button class="btn-reset" onclick="resetearCompra()">🗑️ Resetear Renglones / Nueva Compra</button>
+    </div>
+  </div>
+
+  <footer style="text-align:center;padding:16px;font-size:0.75rem;color:#64748b;">
+    <a href="#" onclick="alert('POLÍTICA DE PRIVACIDAD Y TÉRMINOS DE USO:\n\n1. Privacidad Total: Todos los productos y precios se guardan exclusivamente en tu teléfono.\n\n2. Referencia Cambiaria: La tasa BCV se consulta automáticamente cuando hay internet y puede ajustarse manualmente cuando estés offline.\n\n3. Licencia Intransferible: Cada clave está vinculada de forma única a este dispositivo.');return false;" style="color:#34d399;text-decoration:none;">Política de Privacidad y Términos de Uso</a>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

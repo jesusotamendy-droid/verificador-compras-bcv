@@ -1,12 +1,12 @@
 {
-  "id": "/index.html",
+  "id": "./index.html",
   "lang": "es",
   "dir": "ltr",
   "name": "Verificador compras de $ a BCV",
   "short_name": "Compras $ BCV",
   "description": "Calculadora y verificador de compras en dolares a tasa oficial BCV en tiempo real con estado de cuenta.",
-  "start_url": "/index.html",
-  "scope": "/",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f172a",
@@ -18,19 +18,19 @@
   ],
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src":  "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src":  "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable.png",
+      "src":  "./icon-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -38,14 +38,14 @@
   ],
   "screenshots": [
     {
-      "src": "/screen-mobile.png",
+      "src": "./screen-mobile.png",
       "sizes": "540x960",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Vista movil Verificador compras de $ a BCV"
     },
     {
-      "src": "/screen-wide.png",
+      "src": "./screen-wide.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",

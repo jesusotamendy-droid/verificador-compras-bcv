@@ -2,8 +2,8 @@
   "id": "./index.html",
   "lang": "es",
   "dir": "ltr",
-  "name": "Verificador compras de $ a BCV",
-  "short_name": "Compras $ BCV",
+  "name": "Verificador Compras BCV",
+  "short_name": "Compras BCV",
   "description": "Calculadora y verificador de compras en dolares a tasa oficial BCV en tiempo real con estado de cuenta.",
   "start_url": "./index.html",
   "scope": "./",
@@ -42,14 +42,14 @@
       "sizes": "540x960",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Vista movil Verificador compras de $ a BCV"
+      "label": "Vista movil Verificador Compras BCV"
     },
     {
       "src": "./screen-wide.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Vista escritorio Verificador compras de $ a BCV"
+      "label": "Vista escritorio Verificador Compras BCV"
     }
   ]
 }

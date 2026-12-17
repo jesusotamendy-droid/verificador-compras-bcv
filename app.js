@@ -82,36 +82,33 @@ async function activarLicencia() {
   }
 }
 async function actualizarTasaBCV(avisar) {
-  const u1 = "https:" + "//ve." + "dolarapi" + ".com/v1/dolares/oficial";
-  const u2 = "https:" + "//pydolarve" + ".org/api/v1/dollar?page=bcv";
-  try {
-    const res = await fetch(u1, { cache: "no-store" });
-    const data = await res.json();
-    if (data && data.promedio) {
-      tasa = parseFloat(data.promedio);
-      fuenteTasa = "BCV Oficial (" + new Date().toLocaleDateString("es-VE") + ")";
-      localStorage.setItem("bcv_tasa", tasa);
-      localStorage.setItem("bcv_fuente", fuenteTasa);
-      render();
-      if (avisar) alert("✅ Tasa BCV actualizada: Bs. " + tasa.toFixed(2));
-      return;
-    }
-  } catch (e) {}
-  try {
-    const res2 = await fetch(u2, { cache: "no-store" });
-    const data2 = await res2.json();
-    const val = data2?.monitors?.usd?.price;
-    if (val) {
-      tasa = parseFloat(val);
-      fuenteTasa = "BCV Oficial (" + new Date().toLocaleDateString("es-VE") + ")";
-      localStorage.setItem("bcv_tasa", tasa);
-      localStorage.setItem("bcv_fuente", fuenteTasa);
-      render();
-      if (avisar) alert("✅ Tasa BCV actualizada: Bs. " + tasa.toFixed(2));
-      return;
-    }
-  } catch (e) {}
-  if (avisar) alert("⚠️ Sin conexión para consultar BCV. Usa el botón Tasa Manual.");
+  const fuentes = [
+    { url: "https://ve.dolarapi.com/v1/dolares/oficial", extraer: d => d?.promedio || d?.venta },
+    { url: "https://ve.dolarapi.com/v1/dolares/oficial/ultimo", extraer: d => d?.promedio || d?.venta },
+    { url: "https://bcv.today", extraer: d => d?.USD || d?.usd || d?.rates?.USD },
+    { url: "https://allorigins.win" + encodeURIComponent("https://www.bancodevenezuela.com/files/tasas/tasas2.json"), extraer: d => parseFloat(String(d?.dolar || d?.USD || "").replace(",", ".")) }
+  ];
+  for (const f of fuentes) {
+    try {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), 5000);
+      const res = await fetch(f.url, { cache: "no-store", signal: ctrl.signal });
+      clearTimeout(id);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const val = parseFloat(f.extraer(data));
+      if (!isNaN(val) && val > 1) {
+        tasa = val;
+        fuenteTasa = "BCV Oficial (" + new Date().toLocaleDateString("es-VE") + ")";
+        localStorage.setItem("bcv_tasa", tasa);
+        localStorage.setItem("bcv_fuente", fuenteTasa);
+        render();
+        if (avisar) alert("✅ Tasa BCV actualizada: Bs. " + tasa.toFixed(2));
+        return;
+      }
+    } catch (e) {}
+  }
+  if (avisar) alert("⚠️ No se pudo conectar con BCV en este momento. Usa el botón Tasa Manual.");
   render();
 }
 

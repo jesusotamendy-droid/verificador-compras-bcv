@@ -192,7 +192,9 @@ function verEstadoCuenta() {
   });
   txt += `\n📦 Resumen: ${carrito.length} renglones · ${totalUds} uds\n💱 ${fuenteTasa}: Bs. ${tasa.toFixed(2)}\n💵 *TOTAL USD: $${totalUsd.toFixed(2)}*\n🇻🇪 *TOTAL BS: Bs. ${(totalUsd * tasa).toLocaleString("es-VE", {minimumFractionDigits:2, maximumFractionDigits:2})}*`;
   navigator.clipboard?.writeText(txt);
-  alert(txt + "\n\n✅ ¡Estado de cuenta copiado para pegar en WhatsApp!");
+  if (confirm(txt + "\n\n✅ ¡Copiado al portapapeles!\n\n¿Deseas abrir WhatsApp ahora para enviarlo?")) {
+    window.open("https:" + "//wa." + "me/?text=" + encodeURIComponent(txt), "_blank");
+  }
 }
 
 (async () => {
